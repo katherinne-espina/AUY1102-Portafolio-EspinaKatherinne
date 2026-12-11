@@ -17,4 +17,4 @@ jobs:
       - name: Instalar pytest
         run: python -m pip install pytest
       - name: Ejecutar pruebas
-        run: python -m pytest -v 03-pipeline-github-actions
+        run: python -m pytest -v 03-pipeline-github-actions/test_calculadora.py
