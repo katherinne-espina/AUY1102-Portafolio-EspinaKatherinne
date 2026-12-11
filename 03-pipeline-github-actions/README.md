@@ -28,3 +28,14 @@ Se ejecutaron las pruebas automatizadas desde la raíz del portafolio mediante:
 **Resultado:** 5 pruebas aprobadas y 0 fallidas.
 
 Se verificaron las operaciones de suma, resta, multiplicación y división, además del manejo de división por cero. Esta validación permitió comprobar que el archivo de pruebas principal funciona correctamente y evitar conflictos con archivos de evidencia que comparten el mismo nombre.
+## Matriz de casos de prueba
+
+| Caso | Entrada | Resultado esperado |
+|---|---|---|
+| Suma | 2 + 3 | 5 |
+| Resta | 10 - 4 | 6 |
+| Multiplicación | 3 × 4 | 12 |
+| División | 10 / 2 | 5 |
+| División por cero | 5 / 0 | ValueError |
+
+Los cinco casos se ejecutaron correctamente mediante Pytest. La prueba de división por cero comprueba el manejo de una excepción para evitar una operación inválida.
