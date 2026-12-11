@@ -1,51 +1,91 @@
-﻿# Índice de evidencias – Práctica 5: Seguridad
+﻿# 05 – Seguridad en el pipeline (Guía 3.2.4)
 
-Las siguientes evidencias documentan la configuración de seguridad, la detección de vulnerabilidades, el bloqueo de cambios inseguros y la validación de las correcciones.
+## 1. Objetivo
 
-## 1. Configuración y controles
+Integrar controles de seguridad al ciclo de integración y entrega continua (CI/CD), con el propósito de detectar vulnerabilidades, evitar la exposición de información sensible y bloquear cambios que no cumplan las condiciones de seguridad antes de fusionarse en la rama principal.
 
-| Archivo | Evidencia |
+## 2. Controles de seguridad implementados
+
+| Control | Resultado observado |
 |---|---|
-| 00a-fork-forked-from.png | Origen del repositorio utilizado. |
-| 00b-overview-enabled.png | Funciones de seguridad habilitadas. |
-| 00c-dependabot-79-alertas.png | Alertas de Dependabot observadas. |
-| 00d-code-scanning-2-alertas.png | Alertas detectadas mediante Code Scanning. |
-| 01-umbral-any-push-protection.png | Configuración de protección de inserción de cambios. |
-| 02a-ruleset-proteccion-master-activo.png | Ruleset de protección activo. |
-| 02b-ruleset-codeql-all.png | Requisito de resultados de CodeQL. |
+| Dependabot | 79 alertas: 5 críticas, 43 altas, 26 medias y 5 bajas. |
+| Code Scanning / CodeQL | 2 alertas existentes: Code injection (Critical) y Clear-text logging (High). |
+| Secret Scanning | Habilitado. |
+| Push Protection | Activada para prevenir la publicación de secretos detectados. |
+| Ruleset | `proteccion-master`, con resultados de CodeQL requeridos y umbral `All`. |
 
-## 2. Detección y corrección de vulnerabilidad
+Estos controles permiten identificar riesgos en dependencias, código fuente y posibles filtraciones de credenciales.
 
-| Archivo | Evidencia |
-|---|---|
-| 03-pr-checks-verde-pull-request.png | Validaciones satisfactorias del pull request. |
-| 04-pr-bloqueado-merging-blocked.png | Bloqueo de integración por controles pendientes. |
-| 05a-files-changed-alerta-xss.png | Cambio asociado a la alerta XSS. |
-| 05b-files-changed-check-failure-xss.png | Fallo de validación durante la prueba. |
-| 06a-pr-alerta-xss-fixed.png | Alerta XSS marcada como corregida. |
-| 06b-pr-desbloqueado-checks-verde.png | Validaciones satisfactorias después de la corrección. |
+**Importante:** Las alertas registradas corresponden a los resultados observados durante el ejercicio. No se afirma que todas las vulnerabilidades del repositorio hayan sido corregidas.
 
-## 3. Experimentos del pipeline
+## 3. Detección y corrección de vulnerabilidad XSS
 
-| Archivo | Evidencia |
-|---|---|
-| 07a-experimento-a-jobs-paralelo.png | Ejecución de trabajos en paralelo. |
-| 07b-experimento-b-needs-skipped.png | Dependencias entre trabajos mediante needs. |
-| 07c-anotaciones-eslint.png | Anotaciones del análisis estático. |
-| 08-continue-on-error-verde.png | Ejecución utilizando continue-on-error. |
-| 09a-master-merge-3-jobs-verde.png | Validación final de los tres trabajos. |
-| 09b-pr-merged.png | Pull request integrado. |
-| 09c-pr-merged-commits.png | Historial de commits del pull request integrado. |
+Durante las pruebas se evaluó un endpoint que reflejaba directamente un parámetro proporcionado por el usuario dentro de una respuesta HTML.
 
-## 4. Código y análisis
+Esta implementación representaba un riesgo de Cross-Site Scripting (XSS), porque permitía incorporar contenido no confiable en la respuesta.
 
-- `codigo/saludo-service-vulnerable.ts`: versión vulnerable utilizada en el ejercicio.
-- `codigo/saludo-service-corregido.ts`: versión corregida.
-- `codigo/codeql.yml`: configuración de análisis CodeQL.
-- `respuestas-analisis.md`: desarrollo y respuestas del análisis de seguridad.
+### Problema detectado
 
-## 5. Resultado
+- Se identificó una vulnerabilidad de tipo Reflected XSS.
+- CodeQL detectó la alerta con severidad High.
+- El pull request quedó bloqueado por las validaciones de seguridad.
 
-Las capturas permiten seguir el proceso desde la configuración inicial de los controles hasta la detección de una vulnerabilidad, el bloqueo del cambio, la corrección y la integración final.
+### Acción correctiva
 
-Las alertas de Dependabot y CodeQL se documentan como resultados observados; no se afirma que todas hayan sido resueltas.
+Se modificó el servicio para responder mediante JSON, evitando construir contenido HTML directamente con la entrada del usuario.
+
+### Resultado
+
+- La alerta XSS pasó a estado Fixed.
+- Los controles del pull request finalizaron satisfactoriamente.
+- El cambio quedó habilitado para su integración.
+
+Los archivos `saludo-service-vulnerable.ts` y `saludo-service-corregido.ts` permiten comparar ambas implementaciones.
+
+## 4. Experimentos de ejecución del pipeline
+
+Se realizaron pruebas para comprender el comportamiento de los trabajos del pipeline y sus dependencias.
+
+### Ejecución paralela
+
+Se evaluó la ejecución de distintos trabajos en paralelo para observar su comportamiento y resultado.
+
+### Dependencias mediante needs
+
+Se probó la utilización de `needs` para establecer dependencias entre trabajos. Cuando el trabajo de Lint falló, los trabajos dependientes quedaron en estado `skipped`.
+
+### Uso de continue-on-error
+
+También se probó `continue-on-error` para permitir que el pipeline continuara ante un fallo de Lint, tratando el resultado como una advertencia y observando la ejecución de los demás controles.
+
+## 5. Evidencias
+
+Las capturas y archivos del ejercicio se encuentran organizados en:
+
+- `evidencias/README.md`: índice y descripción de las capturas.
+- `evidencias/codigo/`: ejemplos de código vulnerable, corregido y configuración de CodeQL.
+- `evidencias/respuestas-analisis.md`: desarrollo del análisis de seguridad.
+
+Las capturas documentan la configuración de controles, alertas, protección de ramas, pull request bloqueado, corrección y ejecución final.
+
+## 6. Aprendizajes
+
+- La seguridad debe incorporarse desde las primeras etapas del ciclo de desarrollo.
+- El análisis estático permite identificar vulnerabilidades antes de integrar cambios.
+- La protección de ramas ayuda a impedir la incorporación de código que no cumple los controles establecidos.
+- Las dependencias entre trabajos permiten controlar el orden y las condiciones de ejecución.
+- Las alertas deben analizarse y priorizarse según su severidad y contexto.
+
+## 7. Conclusión
+
+La práctica permitió comprobar cómo GitHub incorpora controles de seguridad al flujo de CI/CD mediante Dependabot, CodeQL, Secret Scanning, Push Protection y reglas de protección.
+
+La prueba de XSS mostró la importancia de detectar y corregir vulnerabilidades antes de integrar cambios en la rama principal. Además, los experimentos permitieron comprender cómo los resultados de los trabajos afectan la continuidad del pipeline.
+
+## 8. Cómic
+
+![Cómic de seguridad](./comic/comic-seguridad.png)
+
+---
+
+**Uso de inteligencia artificial:** Se utilizó ChatGPT como apoyo para organizar, redactar y revisar la documentación del portafolio. Las evidencias y resultados corresponden al trabajo desarrollado en la práctica.
