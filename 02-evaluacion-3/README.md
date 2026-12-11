@@ -46,6 +46,27 @@ Las evidencias incorporadas permiten respaldar las distintas etapas del proceso:
 - Sitio publicado después de la validación.
 - Archivos de configuración, código y pruebas.
 
+## Comparación técnica: corrección del workflow YAML
+
+### Problema identificado
+
+Al revisar el archivo `pipeline-con-error.yml`, se identificó una declaración duplicada del job `despliegue` y una indentación incorrecta de la propiedad `needs`. Estos problemas afectaban la estructura del workflow y podían impedir su correcta interpretación.
+
+### Corrección aplicada
+
+Se comparó la versión inicial con `pipeline.yml` y se verificaron los siguientes cambios:
+
+- Se eliminó la declaración duplicada del job `despliegue`.
+- Se corrigió la ubicación de la propiedad `needs`.
+- Se estableció que el despliegue dependa de la finalización de los jobs `pruebas` y `seguridad`.
+- Se mantuvo la condición para evitar el despliegue durante eventos de Pull Request.
+
+### Resultado y aprendizaje
+
+La comparación permitió reconocer que YAML depende de una estructura e indentación consistentes. Una diferencia pequeña en la jerarquía puede afectar la ejecución completa del pipeline.
+
+La experiencia reforzó la importancia de revisar los archivos de configuración, analizar los registros de GitHub Actions y conservar evidencia de las versiones con error y corregida.
+
 ### Conclusión
 
 La práctica permitió aplicar un flujo de integración y entrega continua, reconocer errores de configuración y comprobar la importancia de automatizar las validaciones. GitHub Actions facilitó el seguimiento de las ejecuciones y la identificación de problemas durante el proceso de entrega.
